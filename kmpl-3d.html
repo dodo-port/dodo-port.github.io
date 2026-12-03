@@ -1,35 +1,35 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KMPL 3D 궤적 · 김도윤</title><link rel="stylesheet" href="assets/research/demo.css"><link rel="stylesheet" href="assets/research/research-detail.css"></head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KMPL 3D 궤적 · 김도윤</title><link rel="stylesheet" href="assets/research/demo.css"><link rel="stylesheet" href="assets/research/research-detail.css"><style>@media(max-width:780px){.viewer.stack{height:900px}}</style></head>
 <body><main>
 <a href="index.html#research">← 대표 연구로</a>
 <header class="study-header">
       <div class="kicker">RESEARCH / 01</div>
       <h1>밀집 장애물 속 다중 UAV 항법</h1>
-      <p>무인기의 선회율에 제한이 있으면, 장애물을 감지한 뒤 피하는 반응형 회피는 상황에 따라 제때 방향을 바꾸기 어렵습니다. 이 연구는 짧은 구간의 움직임을 예측하는 KMPL을 조건별로 조정한 반응형 회피 두 가지(APF, VFH+)와 비교합니다. VFH+와의 도달률 차이는 선회 반경, 접촉 판정 방식, 임무의 상승각에 따라 달라집니다.</p>
+      <p>무인기의 선회율에 제한이 있으면, 장애물을 감지한 뒤 피하는 반응형 회피는 상황에 따라 제때 방향을 바꾸기 어렵습니다. 이 연구는 짧은 구간의 움직임을 예측하는 KMPL을 조건별로 조정한 반응형 회피 두 가지(APF, VFH+)와 비교합니다. 선회 반경이 30 m로 크고 장애물이 빽빽한 조건에서는 KMPL의 도달률이 두 방법보다 높았습니다. VFH+와의 차이는 선회 반경, 접촉 판정 방식, 임무의 상승각에 따라 달라집니다.</p>
       <nav class="study-nav" aria-label="연구 상세 메뉴"><a href="#algorithm">알고리즘 흐름도</a><a href="#demo">데모 보기</a><a href="#publication">관련 논문·발표</a></nav>
     </header>
 <section class="study-section public-flow" id="algorithm" aria-labelledby="algorithm-title"><h2 id="algorithm-title">알고리즘 흐름도</h2><p>기체의 움직임을 고려하며 장애물 사이의 경로를 탐색합니다.</p><ol class="flow-steps" aria-label="연구의 주요 흐름"><li><strong>비행 상황 파악</strong><p>기체 상태와 주변 장애물 확인</p><svg class="flow-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></li><li><strong>이동 가능성 검토</strong><p>기체의 움직임 제약 고려</p><svg class="flow-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></li><li><strong>경로 선택</strong><p>목표 방향과 회피 경로 검토</p><svg class="flow-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></li><li><strong>비행 결과 확인</strong><p>다중 UAV 궤적 비교</p></li></ol><div class="flow-footer"><span>연구 개념 요약</span><a href="#demo">데모로 살펴보기 ↓</a></div></section>
 
     <div class="study-section" id="demo">
-      <h2>3D 궤적 데모</h2><p>알고리즘과 기체를 고르고 같은 스텝에서 비교하세요. 아래 궤적은 시연 스크립트를 재실행한 단일 시나리오입니다.</p>
+      <h2>3D 궤적 데모</h2><p>크게 선회해야 하는 기체(최소 선회 반경 30 m)가 밀집 장애물(밀도 0.10)을 지나는 조건입니다. 같은 출발점과 목표에서 15대 중 <strong>KMPL 13대, VFH+ 8대, APF 5대</strong>가 장애물에 닿지 않고 도달했습니다. 이 조건의 논문 평균 도달률은 KMPL 0.84, VFH+ 0.53, APF 0.32입니다.</p>
     </div>
 <section class="panel" aria-label="KMPL 3D 탐색기">
 <div class="bar">
-<label>알고리즘 <select id="run"><option value="1">KMPL</option><option value="0">APF (초기 형태, 조정 없음)</option></select></label>
+<label>알고리즘 <select id="run"><option value="all">세 방법 나란히</option><option value="0">KMPL</option><option value="1">VFH+</option><option value="2">APF</option></select></label>
 <label>기체 <select id="vehicle"><option value="-1">전체 기체</option></select></label>
 <label><input type="checkbox" id="obstacles" checked> 장애물</label>
 <button type="button" id="top">위에서 보기</button><button type="button" id="reset">시점 초기화</button><button type="button" id="zoomOut" aria-label="축소">−</button><button type="button" id="zoomIn" aria-label="확대">+</button>
 </div>
-<canvas id="scene" class="viewer" tabindex="0" aria-label="3D 궤적. 드래그 또는 방향키로 회전, 휠 또는 더하기와 빼기 키로 확대."></canvas>
+<canvas id="scene" class="viewer stack" tabindex="0" aria-label="3D 궤적. 드래그 또는 방향키로 회전, 휠 또는 더하기와 빼기 키로 확대."></canvas>
 <div class="bar">
 <button class="primary" id="play" type="button">재생</button>
-<input type="range" id="step" min="0" max="400" value="0" aria-label="시뮬레이션 스텝">
+<input type="range" id="step" min="0" max="400" value="0" aria-label="비행 시간">
 <output id="stepText" for="step"></output>
 </div>
 <div class="bar stats" id="stats"></div>
 </section>
-<p class="fine">드래그로 회전 · 휠로 확대 · 기체 선택으로 궤적 강조. 초록은 도달, 빨강은 충돌 예산 초과로 정지, 파랑은 진행 중입니다.</p>
-<p class="fine" id="source">출처: 연구 초기에 만든 시연 스크립트를 다시 돌려 뽑은 장면 1건이며, 화면의 도달 수는 논문 결과가 아닙니다. 이 데모의 APF는 조건별로 조정하지 않은 초기 형태이고, 논문에서 비교한 조정된 APF와 VFH+는 들어 있지 않습니다. 논문은 장애물에 처음 닿거나 공간을 벗어나면 임무를 끝내지만, 데모는 접촉이 네 스텝 쌓이면 멈추고 경계에서는 기체를 벽에 붙여 둡니다. 상승각 15도를 넘는 임무도 섞여 있습니다. <a href="replay.html">기존 영상 비교</a></p>
+<p class="fine">드래그로 회전하고 휠로 확대합니다. 초록은 도달, 빨강은 장애물 접촉, 주황은 공간 이탈, 파랑은 비행 중, 노란 원은 목표입니다.</p>
+<p class="fine" id="source">재제출 원고의 평가 코드로 다시 계산한 궤적이며 평가 기록과 값이 같습니다. 평가 장면 30개 중 세 방법의 도달 수가 평균에 가장 가까운 장면(번호 5008)입니다. VFH+와 APF는 이 조건에 맞게 조정했고, 세 방법 모두 장애물 여유 1.3 cm를 같게 주었습니다. 논문 평균은 장면 30개, 장면당 15대, 상승각 15도 이내 임무의 값입니다. 선회 반경이 더 작으면 VFH+와의 차이가 줄고, 상승각이 15도를 넘는 임무에서는 VFH+가 더 나은 조건도 있습니다.</p>
 <noscript><p>3D 궤적을 보려면 JavaScript를 켜 주세요.</p></noscript>
 <section class="study-publication" id="publication" aria-labelledby="publication-title">
       <h2 id="publication-title">관련 논문·발표</h2>
