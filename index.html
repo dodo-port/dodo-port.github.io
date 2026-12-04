@@ -402,7 +402,7 @@
       </div>
       <aside class="hero-dday" aria-label="전역일 카운트다운">
         <p class="dd-label">전역까지</p>
-        <p class="dd-num" id="ddayBig"><span class="dd-d">D-</span><span class="flip">5</span><span class="flip">4</span><span class="flip">4</span></p>
+        <p class="dd-num" id="ddayBig"><span class="dd-d">D-</span><span class="flip">5</span><span class="flip">4</span><span class="flip">3</span></p>
         <p class="dd-date">2028년 5월 31일 전역 예정</p>
       </aside>
     </div>
@@ -619,27 +619,49 @@
 <script src="assets/research/portfolio-flow.js"></script>
 <script>
 (() => {
-  // 전역일 2028-05-31, 한국 시간 기준
+  // 전역일 2028-05-31, 한국 시간 기준. 접속하면 복무 7년(7*365=2555일)에서 오늘 남은 날까지 빠르게 내려온다.
   const el = document.getElementById('dday'), big = document.getElementById('ddayBig');
-  const update = () => {
+  const TOTAL = 7 * 365;
+  const daysLeft = () => {
     const kst = new Date(Date.now() + 9 * 3600e3);
     const today = Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate());
-    const left = Math.round((Date.UTC(2028, 4, 31) - today) / 864e5);
+    return Math.round((Date.UTC(2028, 4, 31) - today) / 864e5);
+  };
+  const render = (left, flip) => {
     const d = left > 0 ? 'D-' + left : left === 0 ? 'D-DAY' : 'D+' + (-left);
     el.textContent = '전역 ' + d;
     big.setAttribute('aria-label', d);
-    big.querySelector('.dd-d').textContent = left > 0 ? 'D-' : left === 0 ? 'D-' : 'D+';
-    const numBox = big;
+    big.querySelector('.dd-d').textContent = left >= 0 ? 'D-' : 'D+';
     const digits = left === 0 ? 'DAY' : String(Math.abs(left));
-    if (numBox.querySelectorAll('.flip').length !== digits.length) numBox.querySelectorAll('.flip').forEach(t => t.remove());
-    // 숫자 칸 갱신
-    let cur = [...numBox.querySelectorAll('.flip')];
-    while (cur.length < digits.length) { const t = document.createElement('span'); t.className = 'flip'; numBox.appendChild(t); cur.push(t); }
-    cur.forEach((t, i) => { if (t.textContent !== digits[i]) { t.textContent = digits[i]; t.classList.remove('go'); void t.offsetWidth; t.classList.add('go'); } });
+    if (big.querySelectorAll('.flip').length !== digits.length) big.querySelectorAll('.flip').forEach(t => t.remove());
+    const cur = [...big.querySelectorAll('.flip')];
+    while (cur.length < digits.length) { const t = document.createElement('span'); t.className = 'flip'; big.appendChild(t); cur.push(t); }
+    cur.forEach((t, i) => {
+      if (t.textContent === digits[i]) return;
+      t.textContent = digits[i];
+      if (flip) { t.classList.remove('go'); void t.offsetWidth; t.classList.add('go'); }
+    });
     if (left < 0) big.previousElementSibling.textContent = '전역 후';
   };
-  update();
-  setInterval(update, 60000);
+  const target = daysLeft();
+  const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (calm || target >= TOTAL || target < 0) {
+    render(target, false);
+  } else {
+    let t0 = null; const DUR = 2400;
+    const step = now => {
+      if (t0 === null) t0 = now;
+      const k = Math.min(1, (now - t0) / DUR);
+      const e = 1 - Math.pow(1 - k, 4);
+      const v = Math.round(TOTAL - (TOTAL - target) * e);
+      render(v, false);
+      if (k < 1) requestAnimationFrame(step);
+      else render(target, true);
+    };
+    render(TOTAL, false);
+    requestAnimationFrame(step);
+  }
+  setInterval(() => render(daysLeft(), true), 60000);
 })();
 </script>
 </body>
