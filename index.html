@@ -70,6 +70,12 @@
   .themebtn:hover{color:var(--accent);border-color:var(--accent);transform:rotate(-15deg);}
   .themebtn svg{width:17px;height:17px;}
   .dday{margin-left:12px;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums;flex:none;}
+  .dday{display:none;}
+  .hero-dday{justify-self:end;text-align:right;font-variant-numeric:tabular-nums;}
+  .hero-dday .dd-label{font-size:15px;font-weight:700;color:var(--text-dim);letter-spacing:.02em;}
+  .hero-dday .dd-num{font-family:'Space Grotesk',sans-serif;font-size:clamp(76px,9.5vw,148px);font-weight:700;line-height:1;letter-spacing:-.05em;color:var(--accent);margin-top:6px;white-space:nowrap;}
+  .hero-dday .dd-date{font-size:15px;color:var(--text-faint);margin-top:12px;}
+  @media(min-width:761px){.hero .hero-in{grid-template-columns:minmax(0,1fr) auto;align-items:center;}}
   .themebtn .moon{display:none;} [data-theme="dark"] .themebtn .sun{display:none;} [data-theme="dark"] .themebtn .moon{display:block;}
 
   .wrap{max-width:800px;margin:0 auto;padding:0 28px;position:relative;z-index:1;}
@@ -290,7 +296,8 @@
     .nav{gap:0;}
     .nav a,.nav-more summary{font-size:13px;padding-inline:7px;}
     .nav .desktop-nav{display:none;}
-    .dday{margin-left:4px;font-size:12px;}
+    .dday{display:inline;margin-left:4px;font-size:12px;}
+    .hero-dday{display:none;}
     .hero-in,.rcard.featured{grid-template-columns:minmax(0,1fr);}
     .hero .bio{margin-top:17px;}
     .hero-actions{margin-top:20px;}
@@ -385,6 +392,11 @@
           <a class="action" href="#pub">논문 목록</a>
         </div>
       </div>
+      <aside class="hero-dday" aria-label="전역일 카운트다운">
+        <p class="dd-label">전역까지</p>
+        <p class="dd-num" id="ddayBig">D-544</p>
+        <p class="dd-date">2028년 5월 31일 전역 예정</p>
+      </aside>
     </div>
   </header>
 
@@ -600,11 +612,14 @@
 <script>
 (() => {
   // 전역일 2028-05-31, 한국 시간 날짜 기준
-  const el = document.getElementById('dday');
+  const el = document.getElementById('dday'), big = document.getElementById('ddayBig');
   const kst = new Date(Date.now() + 9 * 3600e3);
   const today = Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate());
   const left = Math.round((Date.UTC(2028, 4, 31) - today) / 864e5);
-  el.textContent = left > 0 ? '전역 D-' + left : left === 0 ? '전역 D-DAY' : '전역 D+' + (-left);
+  const d = left > 0 ? 'D-' + left : left === 0 ? 'D-DAY' : 'D+' + (-left);
+  el.textContent = '전역 ' + d;
+  big.textContent = d;
+  if (left < 0) big.previousElementSibling.textContent = '전역 후';
 })();
 </script>
 </body>
