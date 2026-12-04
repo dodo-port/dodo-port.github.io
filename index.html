@@ -81,11 +81,6 @@
   .flip::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--bg);opacity:.9;}
   .flip.go{animation:flipIn .45s ease-out;}
   @keyframes flipIn{0%{transform:rotateX(-90deg);}100%{transform:rotateX(0);}}
-  .dd-tick{display:flex;justify-content:flex-end;align-items:center;gap:5px;margin-top:16px;font-size:15px;color:var(--text-dim);}
-  .dd-tick .flip{font-size:22px;border-radius:6px;min-width:1.25em;padding:.18em .2em;background:var(--text);color:var(--bg);}
-  .dd-tick .flip::after{height:1px;}
-  .dd-tick .sep{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--text-faint);}
-  .dd-tick .lead{margin-right:6px;}
   .hero-dday .dd-date{font-size:15px;color:var(--text-faint);margin-top:12px;}
   @media(prefers-reduced-motion:reduce){.flip.go{animation:none;}}
   @media(min-width:761px){.hero .hero-in{grid-template-columns:minmax(0,1fr) auto;align-items:center;}}
@@ -408,7 +403,6 @@
       <aside class="hero-dday" aria-label="전역일 카운트다운">
         <p class="dd-label">전역까지</p>
         <p class="dd-num" id="ddayBig"><span class="dd-d">D-</span><span class="flip">5</span><span class="flip">4</span><span class="flip">4</span></p>
-        <p class="dd-tick" id="ddTick" aria-live="off"><span class="lead">자정까지</span><span class="flip">0</span><span class="flip">0</span><span class="sep">:</span><span class="flip">0</span><span class="flip">0</span><span class="sep">:</span><span class="flip">0</span><span class="flip">0</span><span class="lead" style="margin:0 0 0 6px">뒤 하루 줄어요</span></p>
         <p class="dd-date">2028년 5월 31일 전역 예정</p>
       </aside>
     </div>
@@ -626,8 +620,7 @@
 <script>
 (() => {
   // 전역일 2028-05-31, 한국 시간 기준
-  const el = document.getElementById('dday'), big = document.getElementById('ddayBig'), tick = document.getElementById('ddTick');
-  const pad = n => String(n).padStart(2, '0');
+  const el = document.getElementById('dday'), big = document.getElementById('ddayBig');
   const update = () => {
     const kst = new Date(Date.now() + 9 * 3600e3);
     const today = Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate());
@@ -643,14 +636,10 @@
     let cur = [...numBox.querySelectorAll('.flip')];
     while (cur.length < digits.length) { const t = document.createElement('span'); t.className = 'flip'; numBox.appendChild(t); cur.push(t); }
     cur.forEach((t, i) => { if (t.textContent !== digits[i]) { t.textContent = digits[i]; t.classList.remove('go'); void t.offsetWidth; t.classList.add('go'); } });
-    if (left <= 0) { tick.style.display = 'none'; if (left < 0) big.previousElementSibling.textContent = '전역 후'; return; }
-    const sec = 86400 - Math.floor((kst.getTime() - today) / 1000);
-    const hms = pad(Math.floor(sec / 3600) % 24) + pad(Math.floor(sec / 60) % 60) + pad(sec % 60);
-    const tt = [...tick.querySelectorAll('.flip')];
-    tt.forEach((t, i) => { if (t.textContent !== hms[i]) { t.textContent = hms[i]; t.classList.remove('go'); void t.offsetWidth; t.classList.add('go'); } });
+    if (left < 0) big.previousElementSibling.textContent = '전역 후';
   };
   update();
-  setInterval(update, 1000);
+  setInterval(update, 60000);
 })();
 </script>
 </body>
