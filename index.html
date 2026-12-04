@@ -73,8 +73,21 @@
   .dday{display:none;}
   .hero-dday{justify-self:end;text-align:right;font-variant-numeric:tabular-nums;}
   .hero-dday .dd-label{font-size:15px;font-weight:700;color:var(--text-dim);letter-spacing:.02em;}
-  .hero-dday .dd-num{font-family:'Space Grotesk',sans-serif;font-size:clamp(76px,9.5vw,148px);font-weight:700;line-height:1;letter-spacing:-.05em;color:var(--accent);margin-top:6px;white-space:nowrap;}
+  .hero-dday .dd-num{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:10px;white-space:nowrap;}
+  .dd-d{font-family:'Space Grotesk',sans-serif;font-size:clamp(34px,3.6vw,52px);font-weight:700;color:var(--accent);margin-right:4px;}
+  .flip{position:relative;display:inline-block;min-width:.78em;padding:.08em .1em;border-radius:12px;
+    background:var(--accent);color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:700;
+    font-size:clamp(60px,7vw,108px);line-height:1;text-align:center;perspective:300px;}
+  .flip::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--bg);opacity:.9;}
+  .flip.go{animation:flipIn .45s ease-out;}
+  @keyframes flipIn{0%{transform:rotateX(-90deg);}100%{transform:rotateX(0);}}
+  .dd-tick{display:flex;justify-content:flex-end;align-items:center;gap:5px;margin-top:16px;font-size:15px;color:var(--text-dim);}
+  .dd-tick .flip{font-size:22px;border-radius:6px;min-width:1.25em;padding:.18em .2em;background:var(--text);color:var(--bg);}
+  .dd-tick .flip::after{height:1px;}
+  .dd-tick .sep{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--text-faint);}
+  .dd-tick .lead{margin-right:6px;}
   .hero-dday .dd-date{font-size:15px;color:var(--text-faint);margin-top:12px;}
+  @media(prefers-reduced-motion:reduce){.flip.go{animation:none;}}
   @media(min-width:761px){.hero .hero-in{grid-template-columns:minmax(0,1fr) auto;align-items:center;}}
   .themebtn .moon{display:none;} [data-theme="dark"] .themebtn .sun{display:none;} [data-theme="dark"] .themebtn .moon{display:block;}
 
@@ -394,7 +407,8 @@
       </div>
       <aside class="hero-dday" aria-label="전역일 카운트다운">
         <p class="dd-label">전역까지</p>
-        <p class="dd-num" id="ddayBig">D-544</p>
+        <p class="dd-num" id="ddayBig"><span class="dd-d">D-</span><span class="flip">5</span><span class="flip">4</span><span class="flip">4</span></p>
+        <p class="dd-tick" id="ddTick" aria-live="off"><span class="lead">자정까지</span><span class="flip">0</span><span class="flip">0</span><span class="sep">:</span><span class="flip">0</span><span class="flip">0</span><span class="sep">:</span><span class="flip">0</span><span class="flip">0</span><span class="lead" style="margin:0 0 0 6px">뒤 하루 줄어요</span></p>
         <p class="dd-date">2028년 5월 31일 전역 예정</p>
       </aside>
     </div>
@@ -611,15 +625,32 @@
 <script src="assets/research/portfolio-flow.js"></script>
 <script>
 (() => {
-  // 전역일 2028-05-31, 한국 시간 날짜 기준
-  const el = document.getElementById('dday'), big = document.getElementById('ddayBig');
-  const kst = new Date(Date.now() + 9 * 3600e3);
-  const today = Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate());
-  const left = Math.round((Date.UTC(2028, 4, 31) - today) / 864e5);
-  const d = left > 0 ? 'D-' + left : left === 0 ? 'D-DAY' : 'D+' + (-left);
-  el.textContent = '전역 ' + d;
-  big.textContent = d;
-  if (left < 0) big.previousElementSibling.textContent = '전역 후';
+  // 전역일 2028-05-31, 한국 시간 기준
+  const el = document.getElementById('dday'), big = document.getElementById('ddayBig'), tick = document.getElementById('ddTick');
+  const pad = n => String(n).padStart(2, '0');
+  const update = () => {
+    const kst = new Date(Date.now() + 9 * 3600e3);
+    const today = Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate());
+    const left = Math.round((Date.UTC(2028, 4, 31) - today) / 864e5);
+    const d = left > 0 ? 'D-' + left : left === 0 ? 'D-DAY' : 'D+' + (-left);
+    el.textContent = '전역 ' + d;
+    big.setAttribute('aria-label', d);
+    big.querySelector('.dd-d').textContent = left > 0 ? 'D-' : left === 0 ? 'D-' : 'D+';
+    const numBox = big;
+    const digits = left === 0 ? 'DAY' : String(Math.abs(left));
+    if (numBox.querySelectorAll('.flip').length !== digits.length) numBox.querySelectorAll('.flip').forEach(t => t.remove());
+    // 숫자 칸 갱신
+    let cur = [...numBox.querySelectorAll('.flip')];
+    while (cur.length < digits.length) { const t = document.createElement('span'); t.className = 'flip'; numBox.appendChild(t); cur.push(t); }
+    cur.forEach((t, i) => { if (t.textContent !== digits[i]) { t.textContent = digits[i]; t.classList.remove('go'); void t.offsetWidth; t.classList.add('go'); } });
+    if (left <= 0) { tick.style.display = 'none'; if (left < 0) big.previousElementSibling.textContent = '전역 후'; return; }
+    const sec = 86400 - Math.floor((kst.getTime() - today) / 1000);
+    const hms = pad(Math.floor(sec / 3600) % 24) + pad(Math.floor(sec / 60) % 60) + pad(sec % 60);
+    const tt = [...tick.querySelectorAll('.flip')];
+    tt.forEach((t, i) => { if (t.textContent !== hms[i]) { t.textContent = hms[i]; t.classList.remove('go'); void t.offsetWidth; t.classList.add('go'); } });
+  };
+  update();
+  setInterval(update, 1000);
 })();
 </script>
 </body>
