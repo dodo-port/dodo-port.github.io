@@ -648,18 +648,24 @@
   if (calm || target >= TOTAL || target < 0) {
     render(target, false);
   } else {
-    let t0 = null; const DUR = 2400;
+    // 2555를 잠깐 보여 준 뒤, 천천히 출발해 빨라졌다가 다시 느려지고, 마지막 세 칸은 탁, 타, 닥 하나씩 넘어간다.
+    const HOLD = 700, RUN = 2600, LAST = [190, 300, 460];
+    const stop = target + LAST.length;
+    let t0 = null;
+    const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    const ticks = i => {
+      if (i >= LAST.length) return;
+      setTimeout(() => { render(stop - i - 1, true); ticks(i + 1); }, LAST[i]);
+    };
     const step = now => {
       if (t0 === null) t0 = now;
-      const k = Math.min(1, (now - t0) / DUR);
-      const e = 1 - Math.pow(1 - k, 4);
-      const v = Math.round(TOTAL - (TOTAL - target) * e);
-      render(v, false);
+      const k = Math.min(1, (now - t0) / RUN);
+      render(Math.round(TOTAL - (TOTAL - stop) * ease(k)), false);
       if (k < 1) requestAnimationFrame(step);
-      else render(target, true);
+      else { render(stop, true); ticks(0); }
     };
     render(TOTAL, false);
-    requestAnimationFrame(step);
+    setTimeout(() => requestAnimationFrame(step), HOLD);
   }
   setInterval(() => render(daysLeft(), true), 60000);
 })();
