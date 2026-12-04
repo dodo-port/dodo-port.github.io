@@ -79,8 +79,8 @@
     background:var(--accent);color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:700;
     font-size:clamp(60px,7vw,108px);line-height:1;text-align:center;perspective:300px;}
   .flip::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--bg);opacity:.9;}
-  .flip.go{animation:flipIn .45s ease-out;}
-  @keyframes flipIn{0%{transform:rotateX(-90deg);}100%{transform:rotateX(0);}}
+  .flip.go{animation:flipIn .22s ease-out;}
+  @keyframes flipIn{0%{transform:perspective(400px) rotateX(-55deg);opacity:.55;}100%{transform:perspective(400px) rotateX(0);opacity:1;}}
   .hero-dday .dd-date{font-size:15px;color:var(--text-faint);margin-top:12px;}
   @media(prefers-reduced-motion:reduce){.flip.go{animation:none;}}
   @media(min-width:761px){.hero .hero-in{grid-template-columns:minmax(0,1fr) auto;align-items:center;}}
@@ -639,7 +639,10 @@
     cur.forEach((t, i) => {
       if (t.textContent === digits[i]) return;
       t.textContent = digits[i];
-      if (flip) { t.classList.remove('go'); void t.offsetWidth; t.classList.add('go'); }
+      if (flip) {
+        t.classList.remove('go'); void t.offsetWidth; t.classList.add('go');
+        clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('go'), 300);
+      }
     });
     if (left < 0) big.previousElementSibling.textContent = '전역 후';
   };
@@ -649,7 +652,7 @@
     render(target, false);
   } else {
     // 2555를 잠깐 보여 준 뒤, 천천히 출발해 빨라졌다가 다시 느려지고, 마지막 세 칸은 탁, 타, 닥 하나씩 넘어간다.
-    const HOLD = 700, RUN = 2600, LAST = [190, 300, 460];
+    const HOLD = 700, RUN = 2600, LAST = [260, 380, 560];
     const stop = target + LAST.length;
     let t0 = null;
     const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
